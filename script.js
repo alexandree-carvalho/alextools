@@ -44,18 +44,17 @@
 
   // Navegação entre a página inicial e as ferramentas.
   const studioTitles = {
-    "video-cutter": ["Cortador de vídeo", "Recorte local em WebM usando o navegador."],
+    "video-cutter": ["Cortador de vídeo", "Solte o vídeo, arraste as duas alças na régua para escolher o trecho e exporte."],
     "background-remover": ["Removedor de fundo", "Remove o fundo de retratos com o modelo MODNet local."],
     "object-remover": ["Removedor de objetos", "Retoque manual de áreas com pincel de clonagem."],
     "image-upscaler": ["Ampliador de imagem", "Amplia a imagem 2× com o modelo Swin2SR local."],
     compressor: ["Compressor de imagem", "Comprima imagens em JPG ou WebP."],
     "image-cropper": ["Cortador de imagem", "Marque a área arrastando sobre a imagem e exporte o recorte."],
-    "video-frames": ["Extrair quadros", "Salve qualquer instante do vídeo como imagem."],
+    "video-frames": ["Extrair quadros", "Assista ao vídeo, pare no instante desejado e salve como imagem."],
     transcriber: ["Transcritor de áudio", "Transcreva áudio com o modelo Whisper executado no aparelho."],
     "text-formatter": ["Formatador de texto", "Limpe espaços e ajuste a caixa do texto."],
     "word-counter": ["Contador de texto", "Conte palavras, caracteres e parágrafos."],
     "asset-bank": ["Banco de assets", "Baixe ilustrações vetoriais prontas para usar."],
-    "screen-recorder": ["Gravador de tela", "Capture uma tela, janela ou aba em WebM."],
     "password-generator": ["Gerador de senhas", "Crie senhas aleatórias localmente."]
   };
   let currentView = "home";
@@ -498,6 +497,12 @@
         blob
       };
     }
+    if (kind === "pdf-txt") {
+      if (!file.name.toLowerCase().endsWith(".pdf")) throw new Error("selecione um PDF.");
+      const pdfjs = await getPDFJS(), doc = await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, pages=[];
+      for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),content=await page.getTextContent();pages.push(content.items.map(item=>item.str).join(" "));}
+      return {name:stem+".txt",blob:new Blob([pages.join("\n\n")],{type:"text/plain;charset=utf-8"})};
+    }
     if (kind === "audio-wav") {
       if (!file.type.startsWith("audio/")) throw new Error("selecione um arquivo de áudio compatível.");
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -780,11 +785,11 @@
         }
       } else if (op === "split") {
         const source = pdfDocs[activePdf], src = await PDFDocument.load(source.bytes);
-        if (!window.JSZip) throw new Error("A biblioteca ZIP não carregou; recarregue a página e tente novamente.");
-        const zip = new JSZip(), base = sanitizeFileName((source.file?.name || "documento.pdf").replace(/\.pdf$/i, ""));
-        for (let i = 0; i < src.getPageCount(); i++) { const one = await PDFDocument.create(), [page] = await one.copyPages(src, [i]); one.addPage(page); zip.file(`${base}-pagina-${i + 1}.pdf`, await one.save()); }
+        const JSZipLib = await ensureLibrary("JSZip", ["https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", "https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"]);
+        const zip = new JSZipLib(), base = sanitizeFileName((source.file?.name || "documento.pdf").replace(/\.pdf$/i, ""));
+        const pagesToSplit = pdfPages.filter(p => p.selected).map(p => p.originalIndex); if (!pagesToSplit.length) throw new Error("Selecione as páginas que deseja separar."); for (const i of pagesToSplit) { const one = await PDFDocument.create(), [page] = await one.copyPages(src, [i]); one.addPage(page); zip.file(`${base}-pagina-${i + 1}.pdf`, await one.save()); }
         const archive = await zip.generateAsync({ type: "blob" }); downloadBlob(archive, `${base}-paginas-separadas.zip`);
-        setStatus("pdf-status", `ZIP criado com ${src.getPageCount()} PDFs, um por página.`, "success");
+        setStatus("pdf-status", `ZIP criado com ${pagesToSplit.length} PDFs, um por página.`, "success");
         return;
       } else {
         const source = pdfDocs[activePdf],
@@ -1269,7 +1274,7 @@
     "video-cutter": "studio-video", "background-remover": "studio-image", "object-remover": "studio-image",
     "image-upscaler": "studio-image", compressor: "studio-image", "image-cropper": "studio-image",
     "video-frames": "studio-frames", transcriber: "studio-transcriber", "text-formatter": "studio-text",
-    "word-counter": "studio-text", "asset-bank": "studio-assets", "screen-recorder": "studio-recorder",
+    "word-counter": "studio-text", "asset-bank": "studio-assets",
     "password-generator": "studio-password"
   };
   function configureStudio(route) {
@@ -1278,8 +1283,6 @@
     getById("studio-title").textContent = meta[0];
     getById("studio-description").textContent = meta[1];
     document.querySelectorAll(".studio-panel").forEach(panel => panel.hidden = panel.id !== studioPanels[route]);
-    const studioTag = getById("studio-tag");
-    if (studioTag) studioTag.textContent = imageRoutes.has(route) ? "IMAGEM" : "";
     if (imageRoutes.has(route)) configureImageRoute(route);
     if (route === "asset-bank") renderAssetBank();
     if (route === "text-formatter" || route === "word-counter") { getById("text-format-actions").hidden = route !== "text-formatter"; getById("word-count-results").hidden = route !== "word-counter"; updateWordCounts(); }
@@ -1417,37 +1420,211 @@
   ["pointerup","pointercancel","lostpointercapture"].forEach(name=>imageCanvas.addEventListener(name,()=>{imageCanvas.dataset.cloneActive="0";}));
   imageCanvas.addEventListener("contextmenu",e=>{if(currentView==="object-remover"){e.preventDefault();const r=imageCanvas.getBoundingClientRect();cloneAnchor={x:(e.clientX-r.left)*imageCanvas.width/r.width,y:(e.clientY-r.top)*imageCanvas.height/r.height};setStatus("image-status","Nova amostra definida.","success");}});
 
-  // Local video trimming via canvas capture and MediaRecorder.
-  const videoPreview=getById("video-preview");
-  const videoStart=getById("video-start"),videoEnd=getById("video-end"),videoFmtTime=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
-  function updateVideoTrim(){let start=Number(videoStart.value),end=Number(videoEnd.value);if(start>=end){if(document.activeElement===videoStart)videoEnd.value=Math.min(Number(videoEnd.max),start+.1);else videoStart.value=Math.max(0,end-.1);start=Number(videoStart.value);end=Number(videoEnd.value);}getById("video-start-label").textContent=videoFmtTime(start);getById("video-end-label").textContent=videoFmtTime(end);const sel=getById("trim-selection");if(sel){sel.style.left=`${start/Number(videoStart.max)*100}%`;sel.style.width=`${(end-start)/Number(videoStart.max)*100}%`;}}
-  [videoStart,videoEnd].forEach(input=>input.addEventListener("input",()=>{updateVideoTrim();if(videoPreview.duration){videoPreview.currentTime=Number(input.value);}}));
-  async function buildFilmstrip(){const strip=getById("video-filmstrip");strip.querySelectorAll("img").forEach(x=>x.remove());const saved=videoPreview.currentTime;for(let i=0;i<8;i++){const t=videoPreview.duration*i/8;await new Promise(resolve=>{videoPreview.addEventListener("seeked",resolve,{once:true});videoPreview.currentTime=t;});const c=document.createElement("canvas");c.width=120;c.height=68;c.getContext("2d").drawImage(videoPreview,0,0,c.width,c.height);const img=document.createElement("img");img.src=c.toDataURL("image/jpeg",.55);img.alt="";strip.insertBefore(img,getById("trim-selection"));}videoPreview.currentTime=saved;}
-  getById("video-input").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;videoPreview.src=URL.createObjectURL(file);videoPreview.hidden=false;videoPreview.onloadedmetadata=async()=>{for(const slider of [videoStart,videoEnd])slider.max=videoPreview.duration;videoStart.value=0;videoEnd.value=videoPreview.duration;getById("video-trim-controls").hidden=false;await buildFilmstrip();updateVideoTrim();getById("video-cut").disabled=false;setStatus("video-status",`Vídeo carregado · ${videoFmtTime(videoPreview.duration)}. Arraste as alças na faixa para escolher o trecho.`,"success");};});
-  getById("video-cut").addEventListener("click",async()=>{let stream;try{if(!window.MediaRecorder)throw new Error("Este navegador não oferece exportação de vídeo.");const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));if(!mime)throw new Error("Este navegador não oferece um formato de exportação compatível.");const start=Number(videoStart.value),end=Number(videoEnd.value),canvas=document.createElement("canvas"),scale=Math.min(1,1280/videoPreview.videoWidth);canvas.width=Math.round(videoPreview.videoWidth*scale);canvas.height=Math.round(videoPreview.videoHeight*scale);const ctx=canvas.getContext("2d");stream=canvas.captureStream(30);const capture=videoPreview.captureStream?.()||videoPreview.mozCaptureStream?.();capture?.getAudioTracks().forEach(t=>stream.addTrack(t));if(Math.abs(videoPreview.currentTime-start)>.02)await new Promise(resolve=>{videoPreview.addEventListener("seeked",resolve,{once:true});videoPreview.currentTime=start;});const chunks=[],recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{const ext=mime.includes("mp4")?"mp4":"webm";downloadBlob(new Blob(chunks,{type:mime}),`video-cortado.${ext}`);stream.getTracks().forEach(t=>t.stop());setStatus("video-status",`Trecho exportado em ${ext.toUpperCase()}.`,"success");getById("video-cut").disabled=false;};getById("video-cut").disabled=true;recorder.start();let frame;const draw=()=>{ctx.drawImage(videoPreview,0,0,canvas.width,canvas.height);if(videoPreview.currentTime>=end||videoPreview.ended){cancelAnimationFrame(frame);videoPreview.pause();recorder.stop();}else frame=requestAnimationFrame(draw);};await videoPreview.play();draw();setStatus("video-status",`Exportando em ${mime.includes("mp4")?"MP4":"WebM"}…`);}catch(error){stream?.getTracks().forEach(t=>t.stop());setStatus("video-status",error.message||"Não foi possível exportar o vídeo.","error");getById("video-cut").disabled=false;}});
+  // Cortador de vídeo: prévia + régua de miniaturas com duas alças, no estilo do WhatsApp.
+  const videoPreview = getById("video-preview");
+  const videoStrip = getById("video-filmstrip");
+  const trimSelection = getById("trim-selection");
+  const trimHandleStart = getById("trim-handle-start");
+  const trimHandleEnd = getById("trim-handle-end");
+  let trimStart = 0, trimEnd = 0, trimDragMode = null, trimDragBase = 0, trimBaseStart = 0, trimBaseEnd = 0, previewStopTimer = 0;
+  const videoFmtTime = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
 
-  // Screen recorder.
-  let screenStream=null, screenRecorder=null, screenChunks=[];
-  getById("record-start").addEventListener("click",async()=>{try{if(!navigator.mediaDevices?.getDisplayMedia)throw new Error("A gravação de tela exige HTTPS ou localhost e um navegador compatível.");screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});screenChunks=[];screenRecorder=new MediaRecorder(screenStream);screenRecorder.ondataavailable=e=>{if(e.data.size)screenChunks.push(e.data);};screenRecorder.onstop=()=>{downloadBlob(new Blob(screenChunks,{type:screenRecorder.mimeType||"video/webm"}),"gravacao-de-tela.webm");screenStream?.getTracks().forEach(t=>t.stop());getById("record-start").disabled=false;getById("record-stop").disabled=true;setStatus("record-status","Gravação salva em WebM.","success");};screenRecorder.start();getById("record-start").disabled=true;getById("record-stop").disabled=false;setStatus("record-status","Gravando tela…");}catch(e){setStatus("record-status",e.message,"error");}});
-  getById("record-stop").addEventListener("click",()=>{if(screenRecorder?.state==="recording")screenRecorder.stop();});
+  function updateTrimUI() {
+    const dur = videoPreview.duration || 1;
+    trimSelection.style.left = `${trimStart/dur*100}%`;
+    trimSelection.style.width = `${Math.max(0,(trimEnd-trimStart)/dur*100)}%`;
+    getById("video-start-label").textContent = videoFmtTime(trimStart);
+    getById("video-end-label").textContent = videoFmtTime(trimEnd);
+  }
+  function trimPointFromEvent(event) {
+    const rect = videoStrip.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (event.clientX - rect.left)/rect.width)) * (videoPreview.duration || 0);
+  }
+  function stopSelectionPreview() {
+    if (previewStopTimer) { clearTimeout(previewStopTimer); previewStopTimer = 0; }
+    videoPreview.pause();
+  }
+  trimHandleStart.addEventListener("pointerdown", e => { trimDragMode = "start"; e.preventDefault(); trimHandleStart.setPointerCapture?.(e.pointerId); });
+  trimHandleEnd.addEventListener("pointerdown", e => { trimDragMode = "end"; e.preventDefault(); trimHandleEnd.setPointerCapture?.(e.pointerId); });
+  trimSelection.addEventListener("pointerdown", e => {
+    if (e.target === trimHandleStart || e.target === trimHandleEnd) return;
+    trimDragMode = "window"; trimDragBase = trimPointFromEvent(e); trimBaseStart = trimStart; trimBaseEnd = trimEnd;
+    e.preventDefault(); trimSelection.setPointerCapture?.(e.pointerId);
+  });
+  function trimPointerMove(event) {
+    if (!trimDragMode || !videoPreview.duration) return;
+    const t = trimPointFromEvent(event), dur = videoPreview.duration;
+    if (trimDragMode === "start") trimStart = Math.max(0, Math.min(t, trimEnd - 0.2));
+    else if (trimDragMode === "end") trimEnd = Math.min(dur, Math.max(t, trimStart + 0.2));
+    else {
+      const span = trimBaseEnd - trimBaseStart;
+      const offset = t - trimDragBase;
+      trimStart = Math.max(0, Math.min(dur - span, trimBaseStart + offset));
+      trimEnd = trimStart + span;
+    }
+    updateTrimUI();
+    event.preventDefault();
+  }
+  [trimHandleStart, trimHandleEnd, trimSelection].forEach(el => {
+    el.addEventListener("pointermove", trimPointerMove);
+    ["pointerup","pointercancel","lostpointercapture"].forEach(name => el.addEventListener(name, () => { trimDragMode = null; }));
+  });
 
-  // Whisper transcription runs locally in the browser after the model is cached.
-  let transcriptionFile=null;
-  getById("transcriber-file").addEventListener("change",e=>{transcriptionFile=e.target.files?.[0]||null;getById("transcriber-run").disabled=!transcriptionFile;if(transcriptionFile)setStatus("transcriber-status",`${transcriptionFile.name} · ${formatFileSize(transcriptionFile.size)}. O modelo baixa no primeiro uso.`);});
-  getById("transcriber-run").addEventListener("click",async()=>{if(!transcriptionFile)return;if(transcriptionFile.size>20*1024*1024){setStatus("transcriber-status","O limite por áudio é 20 MB.","error");return;}let audioContext=null;try{getById("transcriber-run").disabled=true;setStatus("transcriber-status","Abrindo o áudio local…");audioContext=new (window.AudioContext||window.webkitAudioContext)();const decoded=await audioContext.decodeAudioData(await transcriptionFile.arrayBuffer());if(decoded.duration>900)throw new Error("O limite por áudio é 15 minutos para manter o processamento viável em celulares.");const targetRate=16000,offline=new OfflineAudioContext(1,Math.ceil(decoded.duration*targetRate),targetRate),source=offline.createBufferSource();source.buffer=decoded;source.connect(offline.destination);source.start(0);const mono=await offline.startRendering();setStatus("transcriber-status","Preparando o modelo Whisper local…");const transcriber=await getLocalPipeline("whisper-tiny","automatic-speech-recognition","Xenova/whisper-tiny",info=>setModelProgress("transcriber-status","Baixando modelo Whisper",info));setStatus("transcriber-status","Transcrevendo no aparelho. Isso pode levar alguns minutos…");const result=await transcriber(mono.getChannelData(0),{language:getById("transcriber-language").value,task:"transcribe",chunk_length_s:30,stride_length_s:5});getById("transcriber-output").value=result.text||"";setStatus("transcriber-status","Transcrição concluída no aparelho.","success");}catch(e){setStatus("transcriber-status",e.message||"Não foi possível transcrever este arquivo.","error");}finally{audioContext?.close();getById("transcriber-run").disabled=!transcriptionFile;}});
-  getById("transcriber-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(getById("transcriber-output").value);setStatus("transcriber-status","Transcrição copiada.","success");}catch(e){setStatus("transcriber-status","Selecione o texto para copiá-lo manualmente.","error");}});
-  getById("transcriber-download").addEventListener("click",()=>downloadBlob(new Blob([getById("transcriber-output").value],{type:"text/plain;charset=utf-8"}),"transcricao.txt"));
+  async function seekVideo(video, time) {
+    if (Math.abs(video.currentTime - time) < .02) return;
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("Não foi possível pré-visualizar este vídeo.")), 5000);
+      video.addEventListener("seeked", () => { clearTimeout(timer); resolve(); }, { once: true });
+      video.currentTime = time;
+    });
+  }
+  async function buildFilmstrip() {
+    videoStrip.querySelectorAll("img").forEach(img => img.remove());
+    if (!videoPreview.duration) return;
+    const saved = videoPreview.currentTime;
+    const total = 12;
+    for (let i = 0; i < total; i++) {
+      await seekVideo(videoPreview, Math.min(videoPreview.duration - .05, videoPreview.duration * (i + .5)/total));
+      const c = document.createElement("canvas");
+      c.width = 160; c.height = 90;
+      c.getContext("2d").drawImage(videoPreview, 0, 0, c.width, c.height);
+      const img = document.createElement("img");
+      img.src = c.toDataURL("image/jpeg", .55);
+      img.alt = "";
+      videoStrip.insertBefore(img, trimSelection);
+    }
+    await seekVideo(videoPreview, saved);
+  }
+  function loadCutterVideo(file) {
+    if (!file) return;
+    stopSelectionPreview();
+    videoPreview.src = URL.createObjectURL(file);
+    videoPreview.hidden = false;
+    videoPreview.onloadedmetadata = async () => {
+      trimStart = 0;
+      trimEnd = videoPreview.duration || 0;
+      getById("video-trim-controls").hidden = false;
+      updateTrimUI();
+      await buildFilmstrip();
+      ["video-cut","video-play-selection","video-reset-trim"].forEach(id => getById(id).disabled = false);
+      setStatus("video-status", `Vídeo carregado · ${videoFmtTime(videoPreview.duration)}. Arraste as duas alças para escolher o trecho.`, "success");
+    };
+  }
+  getById("video-input").addEventListener("change", e => { loadCutterVideo(e.target.files?.[0]); e.target.value = ""; });
+  setupDrop(getById("video-drop"), getById("video-input"), files => loadCutterVideo(files[0]));
+  getById("video-reset-trim").addEventListener("click", () => {
+    if (!videoPreview.duration) return;
+    trimStart = 0; trimEnd = videoPreview.duration; updateTrimUI();
+  });
+  getById("video-play-selection").addEventListener("click", () => {
+    if (!videoPreview.duration) return;
+    stopSelectionPreview();
+    videoPreview.currentTime = trimStart;
+    videoPreview.play();
+    previewStopTimer = setTimeout(stopSelectionPreview, (trimEnd - trimStart) * 1000 + 150);
+  });
+  getById("video-cut").addEventListener("click", async () => {
+    let stream;
+    try {
+      if (!window.MediaRecorder) throw new Error("Este navegador não oferece exportação de vídeo.");
+      const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(type => MediaRecorder.isTypeSupported(type));
+      if (!mime) throw new Error("Este navegador não oferece um formato de exportação compatível.");
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 1280/videoPreview.videoWidth);
+      canvas.width = Math.round(videoPreview.videoWidth*scale);
+      canvas.height = Math.round(videoPreview.videoHeight*scale);
+      const ctx = canvas.getContext("2d");
+      stream = canvas.captureStream(30);
+      const capture = videoPreview.captureStream?.() || videoPreview.mozCaptureStream?.();
+      capture?.getAudioTracks().forEach(t => stream.addTrack(t));
+      if (Math.abs(videoPreview.currentTime - trimStart) > .02)
+        await new Promise(resolve => { videoPreview.addEventListener("seeked", resolve, { once: true }); videoPreview.currentTime = trimStart; });
+      const chunks = [], recorder = new MediaRecorder(stream, { mimeType: mime });
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const ext = mime.includes("mp4") ? "mp4" : "webm";
+        downloadBlob(new Blob(chunks, { type: mime }), `video-cortado.${ext}`);
+        stream.getTracks().forEach(t => t.stop());
+        setStatus("video-status", `Trecho de ${videoFmtTime(trimStart)} a ${videoFmtTime(trimEnd)} exportado em ${ext.toUpperCase()}.`, "success");
+        getById("video-cut").disabled = false;
+      };
+      getById("video-cut").disabled = true;
+      recorder.start();
+      let frame;
+      const draw = () => {
+        ctx.drawImage(videoPreview, 0, 0, canvas.width, canvas.height);
+        if (videoPreview.currentTime >= trimEnd || videoPreview.ended) {
+          cancelAnimationFrame(frame);
+          videoPreview.pause();
+          recorder.stop();
+        } else frame = requestAnimationFrame(draw);
+      };
+      await videoPreview.play();
+      draw();
+      setStatus("video-status", `Exportando o trecho em ${mime.includes("mp4") ? "MP4" : "WebM"}…`);
+    } catch (error) {
+      stream?.getTracks().forEach(t => t.stop());
+      setStatus("video-status", error.message || "Não foi possível exportar o vídeo.", "error");
+      getById("video-cut").disabled = false;
+    }
+  });
 
-  // Extract a still frame from a local video.
+  // Extrair quadros: prévia do vídeo + captura com visualização antes de baixar.
   const frameVideo = getById("frame-video");
-  getById("frame-video-input").addEventListener("change", e => { const file=e.target.files?.[0];if(!file)return;frameVideo.src=URL.createObjectURL(file);frameVideo.hidden=false;frameVideo.onloadedmetadata=()=>{getById("frame-time").max=frameVideo.duration;getById("frame-time").value=0;getById("frame-time").disabled=false;getById("frame-time-label").textContent=videoFmtTime(0);getById("frame-save").disabled=false;setStatus("frame-status",`${frameVideo.videoWidth} × ${frameVideo.videoHeight} · ${frameVideo.duration.toFixed(1)} s`,"success");}; });
-  getById("frame-time").addEventListener("input",e=>{const t=Number(e.target.value);getById("frame-time-label").textContent=videoFmtTime(t);frameVideo.currentTime=t;});
-  getById("frame-save").addEventListener("click",async()=>{try{const time=Math.max(0,Math.min(frameVideo.duration,Number(getById("frame-time").value)||0));if(Math.abs(frameVideo.currentTime-time)>0.02)await new Promise(resolve=>{frameVideo.addEventListener("seeked",resolve,{once:true});frameVideo.currentTime=time;});const canvas=getById("frame-canvas"),scale=Math.min(1,2560/Math.max(frameVideo.videoWidth,frameVideo.videoHeight));canvas.width=Math.round(frameVideo.videoWidth*scale);canvas.height=Math.round(frameVideo.videoHeight*scale);canvas.getContext("2d").drawImage(frameVideo,0,0,canvas.width,canvas.height);const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Não foi possível exportar o quadro.")),"image/png"));downloadBlob(blob,`quadro-${time.toFixed(1).replace(".","-")}s.png`);setStatus("frame-status","Quadro salvo em PNG.","success");}catch(e){setStatus("frame-status",e.message,"error");}});
-
-  // Microphone recording stays on-device and is only activated after a click.
-  let voiceStream=null,voiceRecorder=null,voiceChunks=[];
-  getById("voice-start").addEventListener("click",async()=>{try{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Este navegador não permite gravar áudio. Abra o app em HTTPS ou localhost.");voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];let options={};if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))options.mimeType="audio/webm;codecs=opus";else if(MediaRecorder.isTypeSupported("audio/mp4"))options.mimeType="audio/mp4";voiceRecorder=new MediaRecorder(voiceStream,options);voiceRecorder.ondataavailable=e=>{if(e.data.size)voiceChunks.push(e.data);};voiceRecorder.onstop=()=>{const type=voiceRecorder.mimeType||"audio/webm",ext=type.includes("mp4")?"m4a":"webm";downloadBlob(new Blob(voiceChunks,{type}),`gravacao-de-voz.${ext}`);voiceStream?.getTracks().forEach(t=>t.stop());getById("voice-start").disabled=false;getById("voice-stop").disabled=true;setStatus("voice-status","Áudio salvo neste dispositivo.","success");};voiceRecorder.start();getById("voice-start").disabled=true;getById("voice-stop").disabled=false;setStatus("voice-status","Gravando… toque em parar quando terminar.","success");}catch(e){setStatus("voice-status",e.message,"error");}});
-  getById("voice-stop").addEventListener("click",()=>{if(voiceRecorder?.state==="recording")voiceRecorder.stop();});
+  let frameDataURL = "";
+  function loadFrameVideo(file) {
+    if (!file) return;
+    frameVideo.src = URL.createObjectURL(file);
+    frameVideo.hidden = false;
+    frameVideo.onloadedmetadata = () => {
+      getById("frame-picker").hidden = false;
+      const slider = getById("frame-time");
+      slider.max = frameVideo.duration;
+      slider.value = 0;
+      getById("frame-time-label").textContent = videoFmtTime(0);
+      frameVideo.currentTime = 0;
+      getById("frame-preview").hidden = true;
+      frameDataURL = "";
+      getById("frame-save").disabled = true;
+      setStatus("frame-status", `Vídeo carregado · ${frameVideo.videoWidth} × ${frameVideo.videoHeight} · ${videoFmtTime(frameVideo.duration)}. Dê play, pause no instante e capture.`, "success");
+    };
+  }
+  getById("frame-video-input").addEventListener("change", e => { loadFrameVideo(e.target.files?.[0]); e.target.value = ""; });
+  setupDrop(getById("frame-drop"), getById("frame-video-input"), files => loadFrameVideo(files[0]));
+  frameVideo.addEventListener("timeupdate", () => {
+    if (frameVideo.paused) return;
+    getById("frame-time").value = frameVideo.currentTime;
+    getById("frame-time-label").textContent = videoFmtTime(frameVideo.currentTime);
+  });
+  frameVideo.addEventListener("pause", () => {
+    getById("frame-time").value = frameVideo.currentTime;
+    getById("frame-time-label").textContent = videoFmtTime(frameVideo.currentTime);
+  });
+  getById("frame-time").addEventListener("input", e => {
+    const t = Number(e.target.value);
+    getById("frame-time-label").textContent = videoFmtTime(t);
+    frameVideo.currentTime = t;
+  });
+  function captureCurrentFrame() {
+    const canvas = getById("frame-canvas");
+    const scale = Math.min(1, 2560/Math.max(frameVideo.videoWidth, frameVideo.videoHeight));
+    canvas.width = Math.round(frameVideo.videoWidth*scale);
+    canvas.height = Math.round(frameVideo.videoHeight*scale);
+    canvas.getContext("2d").drawImage(frameVideo, 0, 0, canvas.width, canvas.height);
+    frameDataURL = canvas.toDataURL("image/png");
+    const preview = getById("frame-preview");
+    preview.src = frameDataURL;
+    preview.hidden = false;
+    getById("frame-save").disabled = false;
+    setStatus("frame-status", `Quadro capturado em ${videoFmtTime(frameVideo.currentTime)} · ${canvas.width} × ${canvas.height} px. Confira a prévia e baixe.`, "success");
+  }
+  getById("frame-capture").addEventListener("click", captureCurrentFrame);
+  getById("frame-save").addEventListener("click", () => {
+    if (!frameDataURL) return;
+    const time = frameVideo.currentTime;
+    downloadDataURL(frameDataURL, `quadro-${time.toFixed(1).replace(".", "-")}s.png`);
+    setStatus("frame-status", "Quadro salvo em PNG.", "success");
+  });
 
   // Text formatter and word counter are entirely local.
   function updateWordCounts(){const value=getById("text-tool-input").value,words=value.trim()?value.trim().split(/\s+/u).length:0,paragraphs=value.trim()?value.trim().split(/\n\s*\n/u).filter(Boolean).length:0;getById("word-count-words").textContent=words.toLocaleString("pt-BR");getById("word-count-chars").textContent=value.length.toLocaleString("pt-BR");getById("word-count-chars-no-space").textContent=value.replace(/\s/gu,"").length.toLocaleString("pt-BR");getById("word-count-paragraphs").textContent=paragraphs.toLocaleString("pt-BR");}

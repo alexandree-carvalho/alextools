@@ -1180,3 +1180,33 @@ footer .brand {
 .trim-times strong{color:var(--text);font-variant-numeric:tabular-nums}
 
 .video-filmstrip{position:relative;display:flex;height:78px;overflow:hidden;border-radius:10px;background:#08090b}.video-filmstrip img{width:12.5%;height:100%;object-fit:cover}.video-filmstrip input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}.video-filmstrip input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:78px;border:3px solid #d8ff79;border-radius:5px;background:#10130b;cursor:ew-resize}.video-filmstrip input::-moz-range-thumb{pointer-events:auto;width:12px;height:72px;border:3px solid #d8ff79;border-radius:5px;background:#10130b;cursor:ew-resize}.trim-selection{position:absolute;top:0;bottom:0;border:2px solid #d8ff79;background:#d8ff7930;pointer-events:none;z-index:1}.file-drop{min-height:105px;justify-content:center;text-align:center;border-style:dashed}.section-tag{display:none!important}.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Zonas de arrastar unificadas: um ícone, uma frase forte, uma frase de apoio. */
+.dropzone{gap:8px;padding:30px 16px;line-height:1.4}
+.dropzone .drop-icon{font-size:30px}
+.file-drop{min-height:150px}
+.converter-drop{min-height:150px}
+.pdf-drop{min-height:150px}
+.audio-dropzone{min-height:150px}
+.dropzone small{max-width:480px;margin:4px auto 0}
+
+/* Cortador de vídeo: régua com duas alças, no estilo do WhatsApp. */
+.video-filmstrip{position:relative;display:flex;height:88px;overflow:hidden;border-radius:10px;background:#08090b;touch-action:none}
+.video-filmstrip img{width:8.3333%;height:100%;object-fit:cover;pointer-events:none}
+.trim-selection{position:absolute;top:0;bottom:0;border:2px solid #e6e8ec;background:rgba(143,163,189,.18);pointer-events:auto;cursor:grab;z-index:1}
+.trim-selection:active{cursor:grabbing}
+.trim-handle{position:absolute;top:50%;transform:translateY(-50%);width:20px;height:46px;background:#e6e8ec;border-radius:6px;cursor:ew-resize;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.55)}
+.trim-handle:before{content:"";position:absolute;left:7px;top:14px;width:3px;height:18px;border-radius:2px;background:#10131a;box-shadow:10px 0 0 #10131a}
+#trim-handle-start{left:-10px}
+#trim-handle-end{right:-10px}
+.trim-handle:hover{background:#ffffff}
+#video-preview{width:100%;max-height:460px;border-radius:12px;background:#000;display:block}
+
+/* Extrair quadros: prévia da captura antes de baixar. */
+#frame-video{width:100%;max-height:460px;border-radius:12px;background:#000}
+.frame-preview-wrap{margin-top:12px;text-align:center}
+#frame-preview{max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--border);display:block;margin:auto}
+#frame-picker label{display:block;margin-bottom:8px}
+
+/* Etiquetas antigas removidas definitivamente. */
+.section-tag{display:none!important}
