@@ -498,6 +498,14 @@
         blob
       };
     }
+    if (kind === "audio-wav") {
+      if (!file.type.startsWith("audio/")) throw new Error("selecione um arquivo de áudio compatível.");
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) throw new Error("Este navegador não oferece conversão de áudio.");
+      const ctx = new Ctx();
+      try { const audio = await ctx.decodeAudioData(await file.arrayBuffer()); return { name: stem + ".wav", blob: makeWavBlob(audio, 0, audio.duration) }; }
+      finally { await ctx.close(); }
+    }
     const text = await file.text();
     let out, name;
     if (kind === "csv-json") {
@@ -770,6 +778,16 @@
           const pages = await outDoc.copyPages(src, src.getPageIndices());
           pages.forEach(p => outDoc.addPage(p));
         }
+      } else if (op === "split") {
+        const source = pdfDocs[activePdf], src = await PDFDocument.load(source.bytes);
+        for (let i = 0; i < src.getPageCount(); i++) {
+          const one = await PDFDocument.create(), [page] = await one.copyPages(src, [i]);
+          one.addPage(page);
+          downloadBlob(new Blob([await one.save()], { type: "application/pdf" }), `${sanitizeFileName(source.name.replace(/\.pdf$/i, ""))}-pagina-${i + 1}.pdf`);
+          await new Promise(resolve => setTimeout(resolve, 250));
+        }
+        setStatus("pdf-status", `Criados ${src.getPageCount()} PDFs, um por página.`, "success");
+        return;
       } else {
         const source = pdfDocs[activePdf],
           src = await PDFDocument.load(source.bytes);
@@ -1262,7 +1280,8 @@
     getById("studio-title").textContent = meta[0];
     getById("studio-description").textContent = meta[1];
     document.querySelectorAll(".studio-panel").forEach(panel => panel.hidden = panel.id !== studioPanels[route]);
-    getById("studio-tag").textContent = imageRoutes.has(route) ? "IMAGEM" : "LOCAL";
+    const studioTag = getById("studio-tag");
+    if (studioTag) studioTag.textContent = imageRoutes.has(route) ? "IMAGEM" : "";
     if (imageRoutes.has(route)) configureImageRoute(route);
     if (route === "asset-bank") renderAssetBank();
     if (route === "text-formatter" || route === "word-counter") { getById("text-format-actions").hidden = route !== "text-formatter"; getById("word-count-results").hidden = route !== "word-counter"; updateWordCounts(); }
@@ -1402,8 +1421,11 @@
 
   // Local video trimming via canvas capture and MediaRecorder.
   const videoPreview=getById("video-preview");
-  getById("video-input").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;videoPreview.src=URL.createObjectURL(file);videoPreview.hidden=false;videoPreview.onloadedmetadata=()=>{getById("video-end").value=videoPreview.duration.toFixed(2);getById("video-cut").disabled=false;setStatus("video-status",`Vídeo carregado · ${videoPreview.videoWidth} × ${videoPreview.videoHeight} · ${videoPreview.duration.toFixed(1)} s.`,"success");};});
-  getById("video-cut").addEventListener("click",async()=>{try{if(!window.MediaRecorder)throw new Error("Este navegador não oferece exportação de vídeo WebM.");const start=Number(getById("video-start").value),end=Number(getById("video-end").value);if(!(end>start)||end>videoPreview.duration)throw new Error("Confira os tempos de início e fim.");const canvas=document.createElement("canvas"),scale=Math.min(1,1280/videoPreview.videoWidth);canvas.width=Math.round(videoPreview.videoWidth*scale);canvas.height=Math.round(videoPreview.videoHeight*scale);const ctx=canvas.getContext("2d"),stream=canvas.captureStream(30),capture=videoPreview.captureStream?.()||videoPreview.mozCaptureStream?.();capture?.getAudioTracks().forEach(t=>stream.addTrack(t));if(Math.abs(videoPreview.currentTime-start)>0.02)await new Promise(resolve=>{videoPreview.addEventListener("seeked",resolve,{once:true});videoPreview.currentTime=start;});const chunks=[],recorder=new MediaRecorder(stream,{mimeType:"video/webm"});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{downloadBlob(new Blob(chunks,{type:"video/webm"}),"video-cortado.webm");stream.getTracks().forEach(t=>t.stop());setStatus("video-status","Trecho exportado em WebM.","success");getById("video-cut").disabled=false;};getById("video-cut").disabled=true;recorder.start();let frame;const draw=()=>{ctx.drawImage(videoPreview,0,0,canvas.width,canvas.height);if(videoPreview.currentTime>=end||videoPreview.ended){cancelAnimationFrame(frame);videoPreview.pause();recorder.stop();}else frame=requestAnimationFrame(draw);};await videoPreview.play();draw();setStatus("video-status","Exportando o trecho… mantenha esta aba aberta.");}catch(error){setStatus("video-status",error.message||"Não foi possível exportar o vídeo.","error");getById("video-cut").disabled=false;}});
+  const videoStart=getById("video-start"),videoEnd=getById("video-end"),videoFmtTime=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+  function updateVideoTrim(){let start=Number(videoStart.value),end=Number(videoEnd.value);if(start>=end){if(document.activeElement===videoStart)videoEnd.value=Math.min(Number(videoEnd.max),start+.1);else videoStart.value=Math.max(0,end-.1);start=Number(videoStart.value);end=Number(videoEnd.value);}getById("video-start-label").textContent=videoFmtTime(start);getById("video-end-label").textContent=videoFmtTime(end);}
+  [videoStart,videoEnd].forEach(input=>input.addEventListener("input",()=>{updateVideoTrim();if(videoPreview.duration){videoPreview.currentTime=Number(input.value);}}));
+  getById("video-input").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;videoPreview.src=URL.createObjectURL(file);videoPreview.hidden=false;videoPreview.onloadedmetadata=()=>{for(const slider of [videoStart,videoEnd])slider.max=videoPreview.duration;videoStart.value=0;videoEnd.value=videoPreview.duration;updateVideoTrim();getById("video-cut").disabled=false;setStatus("video-status",`Vídeo carregado · ${videoPreview.videoWidth} × ${videoPreview.videoHeight} · ${videoFmtTime(videoPreview.duration)}. Arraste os controles para marcar o trecho.`,"success");};});
+  getById("video-cut").addEventListener("click",async()=>{let stream;try{if(!window.MediaRecorder)throw new Error("Este navegador não oferece exportação de vídeo.");const mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(type=>MediaRecorder.isTypeSupported(type));if(!mime)throw new Error("Este navegador não oferece um formato de exportação compatível.");const start=Number(videoStart.value),end=Number(videoEnd.value),canvas=document.createElement("canvas"),scale=Math.min(1,1280/videoPreview.videoWidth);canvas.width=Math.round(videoPreview.videoWidth*scale);canvas.height=Math.round(videoPreview.videoHeight*scale);const ctx=canvas.getContext("2d");stream=canvas.captureStream(30);const capture=videoPreview.captureStream?.()||videoPreview.mozCaptureStream?.();capture?.getAudioTracks().forEach(t=>stream.addTrack(t));if(Math.abs(videoPreview.currentTime-start)>.02)await new Promise(resolve=>{videoPreview.addEventListener("seeked",resolve,{once:true});videoPreview.currentTime=start;});const chunks=[],recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{const ext=mime.includes("mp4")?"mp4":"webm";downloadBlob(new Blob(chunks,{type:mime}),`video-cortado.${ext}`);stream.getTracks().forEach(t=>t.stop());setStatus("video-status",`Trecho exportado em ${ext.toUpperCase()}.`,"success");getById("video-cut").disabled=false;};getById("video-cut").disabled=true;recorder.start();let frame;const draw=()=>{ctx.drawImage(videoPreview,0,0,canvas.width,canvas.height);if(videoPreview.currentTime>=end||videoPreview.ended){cancelAnimationFrame(frame);videoPreview.pause();recorder.stop();}else frame=requestAnimationFrame(draw);};await videoPreview.play();draw();setStatus("video-status",`Exportando em ${mime.includes("mp4")?"MP4":"WebM"}…`);}catch(error){stream?.getTracks().forEach(t=>t.stop());setStatus("video-status",error.message||"Não foi possível exportar o vídeo.","error");getById("video-cut").disabled=false;}});
 
   // Screen recorder.
   let screenStream=null, screenRecorder=null, screenChunks=[];

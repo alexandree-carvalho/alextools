@@ -1166,3 +1166,15 @@ footer .brand {
 #image-canvas{touch-action:none}
 .crop-selection{position:absolute;z-index:2;box-sizing:border-box;border:2px solid #d9ff59;background:rgba(217,255,89,.12);box-shadow:0 0 0 9999px rgba(0,0,0,.38);pointer-events:none}
 .crop-selection:after{content:"";position:absolute;inset:0;border:1px dashed rgba(255,255,255,.9)}
+.tool-unavailable{opacity:.42;filter:grayscale(1);cursor:not-allowed}
+.tool-unavailable:hover{transform:none;border-color:#292a2e;background:linear-gradient(145deg,#141416,#101012)}
+.converter-drop,.pdf-drop{min-height:135px;justify-content:center;text-align:center;padding:26px;border-style:dashed;border-radius:18px;background:#101114}
+.converter-drop strong,.pdf-drop strong{font-size:17px}
+.converter-drop small{max-width:480px}
+.pdf-process{margin-top:16px}
+.pdf-drop+.file-list{margin-top:12px}
+.video-trim-controls{display:grid;gap:10px;margin:16px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--panel2)}
+.trim-slider{display:grid;gap:8px}
+.trim-slider input{width:100%;accent-color:#9cce4a}
+.trim-times{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.trim-times strong{color:var(--text);font-variant-numeric:tabular-nums}
