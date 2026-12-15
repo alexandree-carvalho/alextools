@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ALEXTOOLS">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+  <title>ALEXTOOLS</title>
+  <link rel="stylesheet" href="style.css">
+    <!-- Bibliotecas com fallback no script.js -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="script.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Alexandre Tools — início"><span class="brand-mark">a/</span><span>alexandre<span class="muted">/</span>tools</span></a>
+      <nav>
+        <button id="back-home" class="home-nav-button" type="button" hidden>← Todas as ferramentas</button>
+      </nav>
+    </header>
+    <main>
+      <section id="home" class="home-view active">
+        <section class="hero">
+          <p class="eyebrow">
+            <span class="status-dot"></span> FERRAMENTAS NO NAVEGADOR
+          </p>
+          <h1>
+            Ferramentas úteis.<br><span>Sem complicação.</span>
+          </h1>
+          <p class="hero-copy">
+            Um lugar só para editar imagens e vídeos, cuidar de arquivos e resolver tarefas do dia a dia. Explore as ferramentas e escolha o que precisa.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#ferramentas">Ver ferramentas</a>
+          </div>
+        </section>
+        <section class="catalog-heading" aria-labelledby="catalog-title">
+          <div><p class="eyebrow">CATÁLOGO ALEXTOOLS</p><h2 id="catalog-title">Uma caixa de ferramentas para tudo.</h2><p>Escolha uma tarefa e abra a ferramenta no navegador.</p></div>
+          <span class="catalog-count"><strong>17</strong> ferramentas</span>
+        </section>
+        <section id="ferramentas" class="tool-grid" aria-label="Catálogo de ferramentas">
+          <a class="tool-link" href="#video-cutter"><span class="tool-icon icon-orange">✂</span><span><strong>Cortador de vídeo</strong><small>Corte e exporte um trecho em WebM.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#background-remover"><span class="tool-icon icon-pink">✦</span><span><strong>Removedor de fundo</strong><small>Recorte retratos com o modelo MODNet no aparelho.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#object-remover"><span class="tool-icon icon-violet">✣</span><span><strong>Removedor de objetos</strong><small>Retoque a imagem com pincel de clonagem.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#image-upscaler"><span class="tool-icon icon-cyan">↗</span><span><strong>Ampliador de imagem</strong><small>Amplie 2× com o modelo Swin2SR local.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#converter"><span class="tool-icon icon-purple">⇄</span><span><strong>Conversor</strong><small>Converta imagens, CSV, JSON e texto.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#compressor"><span class="tool-icon icon-amber">⇵</span><span><strong>Compressor</strong><small>Comprima imagens para JPG ou WebP.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#video-frames"><span class="tool-icon icon-red">▧</span><span><strong>Extrair quadros</strong><small>Salve qualquer instante do vídeo como imagem.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#transcriber"><span class="tool-icon icon-teal">▤</span><span><strong>Transcritor de áudio</strong><small>Transcreva arquivos de áudio com modelo local.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#text-formatter"><span class="tool-icon icon-blue">Aa</span><span><strong>Formatador de texto</strong><small>Limpe espaços, linhas e altere maiúsculas.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#word-counter"><span class="tool-icon icon-aqua">#</span><span><strong>Contador de texto</strong><small>Conte palavras, caracteres e parágrafos.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#asset-bank"><span class="tool-icon icon-green">▧</span><span><strong>Banco de assets</strong><small>Baixe ilustrações vetoriais criadas no app.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#image-cropper"><span class="tool-icon icon-lime">⌗</span><span><strong>Cortador de imagem</strong><small>Marque a área arrastando sobre a imagem.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#screen-recorder"><span class="tool-icon icon-rose">▣</span><span><strong>Gravador de tela</strong><small>Grave uma tela ou janela em WebM.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#qr"><span class="tool-icon icon-blue">▦</span><span><strong>Gerador de QR Code</strong><small>Crie códigos com cores e imagem central.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#password-generator"><span class="tool-icon icon-orange">⚿</span><span><strong>Gerador de senhas</strong><small>Crie senhas aleatórias sem enviar dados.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#pdf"><span class="tool-icon">▤</span><span><strong>Editor de PDF</strong><small>Organize, extraia, exclua e junte páginas.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#audio"><span class="tool-icon">♫</span><span><strong>Editor de áudio</strong><small>Corte, junte e exporte em WAV.</small></span><span class="arrow">↗</span></a>
+        </section>
+      </section>
+      <section id="qr" class="section tool-view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">
+              01 / QR CODE
+            </p>
+            <h2>
+              Gerador de QR Code
+            </h2>
+            <p>
+              Monte um código personalizado e confira a prévia antes de baixar.
+            </p>
+          </div>
+          <span class="section-tag">PNG</span>
+        </div>
+        <div class="workspace qr-workspace">
+          <form id="qr-form" class="form-panel">
+            <label for="qr-tipo">Tipo de conteúdo</label>
+          <select id="qr-tipo">
+            <option value="url">Link / site</option><option value="pdf">Link de PDF</option><option value="telefone">Telefone</option><option value="texto">Texto livre</option><option value="whatsapp">WhatsApp</option><option value="email">E-mail</option><option value="wifi">Rede Wi-Fi</option>
+          </select>
+            <div id="qr-fields" class="stack">
+            </div>
+            <div class="two-col">
+              <div>
+                <label for="qr-frente">Cor do QR Code</label><input id="qr-frente" type="color" value="#111827">
+              </div>
+              <div>
+                <label for="qr-fundo">Cor do fundo</label><input id="qr-fundo" type="color" value="#ffffff">
+              </div>
+            </div>
+            <div class="two-col">
+              <div>
+                <label for="qr-tamanho">Tamanho</label><select id="qr-tamanho"><option value="192">192 px</option><option value="256" selected>256 px</option><option value="384">384 px</option><option value="512">512 px</option></select>
+              </div>
+              <div>
+                <label for="qr-margem">Margem</label><select id="qr-margem"><option value="2">Pequena</option><option value="4" selected>Normal</option><option value="8">Grande</option></select>
+              </div>
+            </div>
+            <p class="hint" id="qr-pdf-hint" hidden>
+              Para um QR Code de PDF, use o endereço de um PDF hospedado na internet. Um arquivo que existe apenas no seu computador não pode ser aberto por outras pessoas através do QR Code.
+            </p>
+            <label for="qr-logo">Imagem central (opcional)</label><input id="qr-logo" type="file" accept="image/png,image/jpeg,image/webp">
+            <p class="hint">
+              Uma imagem central pode dificultar a leitura do código. Teste com a câmera antes de usar.
+            </p>
+            <button class="button primary full" type="submit">Gerar QR Code</button>
+            <p id="qr-status" class="status" role="status">
+              Preencha os campos para começar.
+            </p>
+          </form>
+          <div class="preview-panel">
+            <div id="qr-preview" class="qr-preview">
+              <div class="empty-icon">
+                ▦
+              </div>
+              <strong>Sua prévia aparece aqui</strong><span>O QR Code será gerado nesta área.</span>
+            </div>
+            <button id="qr-download" class="button secondary full" type="button" disabled>Baixar PNG</button>
+          </div>
+        </div>
+      </section>
+      <section id="converter" class="section tool-view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">
+              02 / ARQUIVOS
+            </p>
+            <h2>
+              Conversor de arquivos
+            </h2>
+            <p>
+              Adicione um ou vários arquivos, escolha a conversão e baixe os resultados.
+            </p>
+          </div>
+          <span class="section-tag">MULTIARQUIVO</span>
+        </div>
+        <div class="workspace">
+          <div class="form-panel">
+            <label for="conv-tipo">Tipo de conversão</label>
+          <select id="conv-tipo"><option value="img-png">Imagem → PNG</option><option value="img-jpg">Imagem → JPG</option><option value="img-webp">Imagem → WebP</option><option value="csv-json">CSV → JSON</option><option value="json-csv">JSON → CSV</option><option value="texto-txt">Texto/HTML → TXT</option><option value="txt-html">TXT → HTML simples</option></select>
+            <div id="conv-options" class="stack">
+              <label for="conv-qualidade">Qualidade (JPG/WebP)</label><input id="conv-qualidade" type="range" min="40" max="100" value="90">
+              <div class="range-label">
+                <span>Menor arquivo</span><strong id="conv-qualidade-valor">90%</strong><span>Maior qualidade</span>
+              </div>
+            </div>
+            <label class="dropzone" id="conv-drop" for="conv-files"><span class="drop-icon">⇧</span><strong>Arraste os arquivos para cá</strong><span>ou clique para selecionar</span><small>Imagens (incluindo SVG), CSV, JSON, TXT, HTML e Markdown, conforme a conversão escolhida.</small><input id="conv-files" type="file" multiple accept="image/*,.svg,.csv,.json,.txt,.html,.htm,.md"></label>
+            <div class="inline-actions">
+              <button id="conv-clear" class="button secondary" type="button">Limpar lista</button><button id="conv-run" class="button primary" type="button" disabled>Converter arquivos</button>
+            </div>
+            <p id="conv-status" class="status" role="status">
+              Nenhum arquivo selecionado.
+            </p>
+          </div>
+          <div class="results-panel">
+            <div class="panel-title">
+              <strong>Arquivos selecionados</strong><span id="conv-count" class="count">0</span>
+            </div>
+            <div id="conv-list" class="file-list">
+              <p class="empty-note">
+                Seus arquivos aparecerão aqui.
+              </p>
+            </div>
+            <div class="panel-title result-title">
+              <strong>Resultados</strong><button id="conv-download-all" class="text-button" type="button" disabled>Baixar todos</button>
+            </div>
+            <div id="conv-results" class="file-list">
+              <p class="empty-note">
+                Os resultados aparecerão aqui após a conversão.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="audio" class="section tool-view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">
+              03 / ÁUDIO
+            </p>
+            <h2>
+              Editor de áudio
+            </h2>
+            <p>
+              Carregue um áudio ou junte vários, ajuste o trecho na forma de onda e exporte o resultado em WAV.
+            </p>
+          </div>
+          <span class="section-tag">WAV</span>
+        </div>
+        <div class="audio-workspace">
+          <div class="form-panel audio-panel">
+            <label class="dropzone audio-dropzone" id="audio-drop" for="audio-file">
+            <span class="drop-icon">♫</span><strong>Escolha um arquivo de áudio</strong>
+            <span>Arraste para cá ou clique para selecionar</span>
+            <small>Os formatos aceitos dependem do suporte de áudio do navegador.</small>
+            <input id="audio-file" type="file" accept="audio/*">
+          </label>
+            <div class="join-audio-panel">
+              <div>
+                <strong>Juntar vários áudios</strong><span>Selecione dois ou mais arquivos para criar uma faixa única, na ordem escolhida.</span>
+              </div>
+              <input id="audio-join-files" type="file" accept="audio/*" multiple>
+            <button id="audio-join" class="button secondary" type="button">Juntar áudios selecionados</button>
+            </div>
+            <div id="audio-file-info" class="audio-file-info" hidden>
+              <strong id="audio-file-name"></strong><span id="audio-duration-label"></span>
+            </div>
+            <div class="audio-player-controls">
+              <button id="audio-play-all" class="button secondary" type="button" disabled>▶ Reproduzir tudo</button>
+            <button id="audio-play-selection" class="button primary" type="button" disabled>▶ Ouvir seleção</button>
+            <button id="audio-stop" class="button secondary" type="button" disabled>■ Parar</button>
+            </div>
+            <div class="audio-timeline">
+              <div class="audio-time-row">
+                <span>Posição: <strong id="audio-current-time">00:00.00</strong></span><span>Duração: <strong id="audio-duration">00:00.00</strong></span>
+              </div>
+              <canvas id="audio-waveform" class="audio-waveform" aria-label="Forma de onda do áudio. Arraste os marcadores para ajustar o trecho." tabindex="0"></canvas>
+              <div class="wave-legend">
+                <span><i class="legend-selected"></i> Trecho selecionado</span><span>Arraste os marcadores azuis</span>
+              </div>
+            </div>
+            <div class="two-col audio-time-inputs">
+              <div>
+                <label for="audio-start">Início (segundos)</label><input id="audio-start" type="number" min="0" step="0.01" value="0" disabled>
+              </div>
+              <div>
+                <label for="audio-end">Fim (segundos)</label><input id="audio-end" type="number" min="0" step="0.01" value="0" disabled>
+              </div>
+            </div>
+            <div class="inline-actions">
+              <button id="audio-reset-selection" class="button secondary" type="button" disabled>Selecionar áudio completo</button><button id="audio-export" class="button primary" type="button" disabled>Exportar seleção WAV</button>
+            </div>
+            <p id="audio-status" class="status" role="status">
+              Carregue um áudio para começar a editar.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="pdf" class="section tool-view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">
+              04 / DOCUMENTOS
+            </p>
+            <h2>
+              Editor de PDF
+            </h2>
+            <p>
+              Visualize as páginas e escolha quais manter, excluir, extrair ou reordenar.
+            </p>
+          </div>
+          <span class="section-tag">PDF</span>
+        </div>
+        <div class="workspace pdf-workspace">
+          <div class="form-panel">
+            <label class="dropzone" id="pdf-drop" for="pdf-files"><span class="drop-icon">▤</span><strong>Escolha um ou mais PDFs</strong><span>Arraste e solte ou clique para selecionar</span><small>Os PDFs são processados no navegador. A primeira utilização precisa carregar as bibliotecas pela internet.</small><input id="pdf-files" type="file" accept="application/pdf,.pdf" multiple></label>
+            <div id="pdf-source-list" class="file-list compact-list">
+              <p class="empty-note">
+                Nenhum PDF carregado.
+              </p>
+            </div>
+            <div class="divider">
+            </div>
+            <label for="pdf-operation">Operação</label>
+          <select id="pdf-operation"><option value="keep">Manter páginas selecionadas</option><option value="delete">Excluir páginas selecionadas</option><option value="extract">Extrair páginas selecionadas para outro PDF</option><option value="merge">Juntar todos os PDFs carregados</option></select>
+            <p class="hint">
+              Selecione as páginas nos cartões de prévia. Para reordenar, use os botões ↑ e ↓ de cada página.
+            </p>
+            <div class="inline-actions">
+              <button id="pdf-select-all" class="button secondary" type="button" disabled>Selecionar todas</button><button id="pdf-select-none" class="button secondary" type="button" disabled>Desmarcar</button>
+            </div>
+            <button id="pdf-process" class="button primary full" type="button" disabled>Processar PDF</button>
+            <p id="pdf-status" class="status" role="status">
+              Carregue um PDF para começar.
+            </p>
+            <div id="pdf-downloads" class="file-list">
+            </div>
+          </div>
+          <div class="pages-panel">
+            <div class="panel-title">
+              <strong>Páginas do documento</strong><span id="pdf-page-count" class="count">0 páginas</span>
+            </div>
+            <div id="pdf-pages" class="page-grid">
+              <div class="empty-state">
+                <div class="empty-icon">
+                  ▤
+                </div>
+                <strong>Prévia das páginas</strong><span>Carregue um PDF para ver e organizar as páginas.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="studio" class="section tool-view">
+        <div class="section-heading"><div><p class="eyebrow" id="studio-kicker">FERRAMENTA ALEXTOOLS</p><h2 id="studio-title">Ferramenta</h2><p id="studio-description"></p></div><span class="section-tag" id="studio-tag">LOCAL</span></div>
+        <div id="studio-image" class="studio-panel form-panel" hidden>
+          <label for="image-input">Escolha uma imagem</label><input id="image-input" type="file" accept="image/*">
+          <div id="image-workspace" class="image-workspace" hidden><canvas id="image-canvas"></canvas></div>
+          <div id="image-controls" class="studio-controls" hidden></div>
+          <div class="inline-actions"><button id="image-run" class="button primary" type="button" disabled>Aplicar</button><button id="image-download" class="button secondary" type="button" disabled>Baixar imagem</button></div>
+          <p id="image-status" class="status" role="status">Escolha uma imagem para começar.</p>
+        </div>
+        <div id="studio-video" class="studio-panel form-panel" hidden>
+          <label for="video-input">Arquivo de vídeo</label><input id="video-input" type="file" accept="video/*"><video id="video-preview" controls playsinline hidden></video>
+          <div class="two-col"><div><label for="video-start">Início (s)</label><input id="video-start" type="number" min="0" step="0.1" value="0"></div><div><label for="video-end">Fim (s)</label><input id="video-end" type="number" min="0" step="0.1" value="5"></div></div>
+          <button id="video-cut" class="button primary full" type="button" disabled>Exportar trecho WebM</button><p id="video-status" class="status" role="status">Selecione um vídeo local.</p>
+        </div>
+        <div id="studio-frames" class="studio-panel form-panel" hidden><label for="frame-video-input">Arquivo de vídeo</label><input id="frame-video-input" type="file" accept="video/*"><video id="frame-video" controls playsinline hidden></video><label for="frame-time">Instante (segundos)</label><input id="frame-time" type="number" min="0" step="0.1" value="0"><button id="frame-save" class="button primary full" type="button" disabled>Salvar quadro em PNG</button><canvas id="frame-canvas" hidden></canvas><p id="frame-status" class="status" role="status">Escolha um vídeo armazenado no aparelho.</p></div>
+        <div id="studio-transcriber" class="studio-panel form-panel" hidden><p class="hint">O modelo Whisper roda no seu aparelho. O primeiro uso baixa e guarda os arquivos do modelo no cache do navegador; a transcrição não envia seu áudio a um servidor.</p><label for="transcriber-language">Idioma</label><select id="transcriber-language"><option value="portuguese">Português</option><option value="english">English</option><option value="spanish">Español</option><option value="french">Français</option></select><label for="transcriber-file">Arquivo de áudio</label><input id="transcriber-file" type="file" accept="audio/*"><button id="transcriber-run" class="button primary full" type="button" disabled>Transcrever neste aparelho</button><label for="transcriber-output">Transcrição</label><textarea id="transcriber-output" rows="9" placeholder="O texto transcrito aparece aqui."></textarea><div class="inline-actions"><button id="transcriber-copy" class="button secondary" type="button">Copiar texto</button><button id="transcriber-download" class="button secondary" type="button">Baixar TXT</button></div><p id="transcriber-status" class="status" role="status">Selecione um arquivo de até 20 MB.</p></div>
+        <div id="studio-text" class="studio-panel form-panel" hidden><label for="text-tool-input">Texto</label><textarea id="text-tool-input" rows="10" placeholder="Digite ou cole seu texto"></textarea><div id="text-format-actions" class="inline-actions"><button class="button secondary" type="button" data-text-action="upper">MAIÚSCULAS</button><button class="button secondary" type="button" data-text-action="lower">minúsculas</button><button class="button secondary" type="button" data-text-action="trim">Limpar espaços</button><button class="button secondary" type="button" data-text-action="lines">Remover linhas vazias</button><button class="button secondary" type="button" data-text-action="dedupe">Remover linhas repetidas</button></div><div id="word-count-results" class="word-count-results" hidden><div><strong id="word-count-words">0</strong><span>palavras</span></div><div><strong id="word-count-chars">0</strong><span>caracteres</span></div><div><strong id="word-count-chars-no-space">0</strong><span>sem espaços</span></div><div><strong id="word-count-paragraphs">0</strong><span>parágrafos</span></div></div><div class="inline-actions"><button id="text-copy" class="button secondary" type="button">Copiar texto</button><button id="text-download" class="button secondary" type="button">Baixar TXT</button></div><p id="text-status" class="status" role="status">O texto fica neste dispositivo.</p></div>
+        <div id="studio-password" class="studio-panel form-panel" hidden><label for="password-length">Tamanho: <strong id="password-length-label">20</strong></label><input id="password-length" type="range" min="8" max="64" value="20"><div class="password-options"><label><input id="password-upper" type="checkbox" checked> Maiúsculas</label><label><input id="password-lower" type="checkbox" checked> Minúsculas</label><label><input id="password-numbers" type="checkbox" checked> Números</label><label><input id="password-symbols" type="checkbox" checked> Símbolos</label></div><button id="password-generate" class="button primary full" type="button">Gerar senha</button><div class="password-result"><input id="password-output" type="text" readonly aria-label="Senha gerada"><button id="password-copy" class="button secondary" type="button">Copiar</button></div><p id="password-status" class="status" role="status">A senha é gerada no navegador e não é armazenada.</p></div>
+        <div id="studio-assets" class="studio-panel form-panel" hidden><p>Ilustrações vetoriais locais, prontas para baixar em SVG.</p><div id="asset-grid" class="asset-grid"></div></div>
+      </section>
+      <footer>
+        <a class="brand" href="#home"><span class="brand-mark">a/</span><span>alexandre<span class="muted">/</span>tools</span></a><span>Ferramentas simples para o dia a dia.</span>
+      </footer>
+    </main>
+    <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));</script>
+  </body>
+</html>

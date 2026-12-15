@@ -1,0 +1,14 @@
+{
+  "name": "ALEXTOOLS — ferramentas úteis",
+  "short_name": "ALEXTOOLS",
+  "description": "Ferramentas práticas para arquivos, documentos, QR Codes e áudio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#08090b",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
