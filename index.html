@@ -16,6 +16,8 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script defer src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script defer src="script.js"></script>
   </head>
   <body>
@@ -45,9 +47,12 @@
           <div><p class="eyebrow">CATÁLOGO ALEXTOOLS</p><h2 id="catalog-title">Uma caixa de ferramentas para tudo.</h2><p>Escolha uma tarefa e abra a ferramenta no navegador.</p></div>
         </section>
         <section id="ferramentas" class="tool-grid" aria-label="Catálogo de ferramentas">
-          <a class="tool-link" href="#video-cutter"><span class="tool-icon icon-orange">✂</span><span><strong>Cortador de vídeo</strong><small>Marque o início e o fim arrastando os controles.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#pdf"><span class="tool-icon">▤</span><span><strong>Editor de PDF</strong><small>Organize páginas, junte arquivos ou separe cada página.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#qr"><span class="tool-icon icon-blue">▦</span><span><strong>Gerador de QR Code</strong><small>Crie códigos para links, texto, Wi-Fi e contato.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#audio"><span class="tool-icon">♫</span><span><strong>Editor de áudio</strong><small>Corte, junte e exporte o áudio como WAV.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#converter"><span class="tool-icon icon-purple">⇄</span><span><strong>Conversor</strong><small>Imagens, áudio, PDF, CSV, JSON e texto.</small></span><span class="arrow">↗</span></a>
+          <a class="tool-link" href="#video-cutter"><span class="tool-icon icon-orange">✂</span><span><strong>Cortador de vídeo</strong><small>Marque o trecho numa faixa de miniaturas.</small></span><span class="arrow">↗</span></a>
           <div class="tool-link tool-unavailable" aria-disabled="true"><span class="tool-icon icon-pink">✦</span><span><strong>Removedor de fundo</strong><small>Indisponível no momento.</small></span></div>
-          <a class="tool-link" href="#object-remover"><span class="tool-icon icon-violet">✣</span><span><strong>Removedor de objetos</strong><small>Retoque a imagem com pincel de clonagem.</small></span><span class="arrow">↗</span></a>
           <a class="tool-link" href="#converter"><span class="tool-icon icon-purple">⇄</span><span><strong>Conversor</strong><small>Converta imagens, CSV, JSON e texto.</small></span><span class="arrow">↗</span></a>
           <a class="tool-link" href="#compressor"><span class="tool-icon icon-amber">⇵</span><span><strong>Compressor</strong><small>Comprima imagens para JPG ou WebP.</small></span><span class="arrow">↗</span></a>
           <a class="tool-link" href="#video-frames"><span class="tool-icon icon-red">▧</span><span><strong>Extrair quadros</strong><small>Salve qualquer instante do vídeo como imagem.</small></span><span class="arrow">↗</span></a>
@@ -56,10 +61,8 @@
           <a class="tool-link" href="#word-counter"><span class="tool-icon icon-aqua">#</span><span><strong>Contador de texto</strong><small>Conte palavras, caracteres e parágrafos.</small></span><span class="arrow">↗</span></a>
           <a class="tool-link" href="#asset-bank"><span class="tool-icon icon-green">▧</span><span><strong>Banco de assets</strong><small>Baixe ilustrações vetoriais criadas no app.</small></span><span class="arrow">↗</span></a>
           <a class="tool-link" href="#image-cropper"><span class="tool-icon icon-lime">⌗</span><span><strong>Cortador de imagem</strong><small>Marque a área arrastando sobre a imagem.</small></span><span class="arrow">↗</span></a>
-          <a class="tool-link" href="#qr"><span class="tool-icon icon-blue">▦</span><span><strong>Gerador de QR Code</strong><small>Crie códigos com cores e imagem central.</small></span><span class="arrow">↗</span></a>
           <a class="tool-link" href="#password-generator"><span class="tool-icon icon-orange">⚿</span><span><strong>Gerador de senhas</strong><small>Crie senhas aleatórias sem enviar dados.</small></span><span class="arrow">↗</span></a>
-          <a class="tool-link" href="#pdf"><span class="tool-icon">▤</span><span><strong>Editor de PDF</strong><small>Organize, extraia, exclua e junte páginas.</small></span><span class="arrow">↗</span></a>
-          <a class="tool-link" href="#audio"><span class="tool-icon">♫</span><span><strong>Editor de áudio</strong><small>Corte, junte e exporte em WAV.</small></span><span class="arrow">↗</span></a>
+          <div class="tool-link tool-unavailable" aria-disabled="true"><span class="tool-icon icon-violet">✣</span><span><strong>Removedor de objetos</strong><small>Indisponível.</small></span></div>
         </section>
       </section>
       <section id="qr" class="section tool-view">
@@ -75,7 +78,7 @@
               Monte um código personalizado e confira a prévia antes de baixar.
             </p>
           </div>
-          <span class="section-tag">PNG</span>
+          <span class="section-tag"></span>
         </div>
         <div class="workspace qr-workspace">
           <form id="qr-form" class="form-panel">
@@ -137,7 +140,6 @@
               Adicione um ou vários arquivos, escolha a conversão e baixe os resultados.
             </p>
           </div>
-          <span class="section-tag">MULTIARQUIVO</span>
         </div>
         <div class="workspace">
           <div class="form-panel">
@@ -190,7 +192,6 @@
               Carregue um áudio ou junte vários, ajuste o trecho na forma de onda e exporte o resultado em WAV.
             </p>
           </div>
-          <span class="section-tag">WAV</span>
         </div>
         <div class="audio-workspace">
           <div class="form-panel audio-panel">
@@ -254,7 +255,6 @@
               Visualize as páginas e escolha quais manter, excluir, extrair ou reordenar.
             </p>
           </div>
-          <span class="section-tag">PDF</span>
         </div>
         <div class="workspace pdf-workspace">
           <div class="form-panel">
@@ -306,12 +306,12 @@
           <p id="image-status" class="status" role="status">Escolha uma imagem para começar.</p>
         </div>
         <div id="studio-video" class="studio-panel form-panel" hidden>
-          <label for="video-input">Arquivo de vídeo</label><input id="video-input" type="file" accept="video/*"><video id="video-preview" controls playsinline hidden></video>
-          <div class="video-trim-controls"><label>Escolha o trecho arrastando os controles</label><div class="trim-slider"><input id="video-start" type="range" min="0" max="5" step="0.01" value="0"><input id="video-end" type="range" min="0" max="5" step="0.01" value="5"></div><div class="trim-times"><span>Início <strong id="video-start-label">0:00</strong></span><span>Fim <strong id="video-end-label">0:05</strong></span></div></div>
+          <label class="dropzone file-drop" id="video-drop" for="video-input"><strong>Solte seu vídeo aqui</strong><span>ou toque para escolher</span><input id="video-input" type="file" accept="video/*"></label><video id="video-preview" controls playsinline hidden></video>
+          <div class="video-trim-controls" id="video-trim-controls" hidden><div class="video-filmstrip" id="video-filmstrip"><div class="trim-selection" id="trim-selection"></div><input id="video-start" type="range" min="0" max="5" step="0.01" value="0"><input id="video-end" type="range" min="0" max="5" step="0.01" value="5"></div><div class="trim-times"><span>Início <strong id="video-start-label">0:00</strong></span><span>Fim <strong id="video-end-label">0:05</strong></span></div></div>
           <button id="video-cut" class="button primary full" type="button" disabled>Exportar trecho</button><p id="video-status" class="status" role="status">Selecione um vídeo local.</p>
         </div>
-        <div id="studio-frames" class="studio-panel form-panel" hidden><label for="frame-video-input">Arquivo de vídeo</label><input id="frame-video-input" type="file" accept="video/*"><video id="frame-video" controls playsinline hidden></video><label for="frame-time">Instante (segundos)</label><input id="frame-time" type="number" min="0" step="0.1" value="0"><button id="frame-save" class="button primary full" type="button" disabled>Salvar quadro em PNG</button><canvas id="frame-canvas" hidden></canvas><p id="frame-status" class="status" role="status">Escolha um vídeo armazenado no aparelho.</p></div>
-        <div id="studio-transcriber" class="studio-panel form-panel" hidden><p class="hint">O modelo Whisper roda no seu aparelho. O primeiro uso baixa e guarda os arquivos do modelo no cache do navegador; a transcrição não envia seu áudio a um servidor.</p><label for="transcriber-language">Idioma</label><select id="transcriber-language"><option value="portuguese">Português</option><option value="english">English</option><option value="spanish">Español</option><option value="french">Français</option></select><label for="transcriber-file">Arquivo de áudio</label><input id="transcriber-file" type="file" accept="audio/*"><button id="transcriber-run" class="button primary full" type="button" disabled>Transcrever neste aparelho</button><label for="transcriber-output">Transcrição</label><textarea id="transcriber-output" rows="9" placeholder="O texto transcrito aparece aqui."></textarea><div class="inline-actions"><button id="transcriber-copy" class="button secondary" type="button">Copiar texto</button><button id="transcriber-download" class="button secondary" type="button">Baixar TXT</button></div><p id="transcriber-status" class="status" role="status">Selecione um arquivo de até 20 MB.</p></div>
+        <div id="studio-frames" class="studio-panel form-panel" hidden><label class="dropzone file-drop" for="frame-video-input"><strong>Solte seu vídeo aqui</strong><span>ou toque para escolher</span><input id="frame-video-input" type="file" accept="video/*"></label><video id="frame-video" controls playsinline hidden></video><label for="frame-time">Escolha o quadro <strong id="frame-time-label">0:00</strong></label><input id="frame-time" type="range" min="0" max="5" step="0.01" value="0" disabled><button id="frame-save" class="button primary full" type="button" disabled>Salvar quadro em PNG</button><canvas id="frame-canvas" hidden></canvas><p id="frame-status" class="status" role="status">Escolha um vídeo para ver e salvar um quadro.</p></div>
+        <div id="studio-transcriber" class="studio-panel form-panel" hidden><p class="hint">O modelo Whisper roda no seu aparelho. O primeiro uso baixa e guarda os arquivos do modelo no cache do navegador; a transcrição não envia seu áudio a um servidor.</p><label for="transcriber-language">Idioma</label><select id="transcriber-language"><option value="portuguese">Português</option><option value="english">English</option><option value="spanish">Español</option><option value="french">Français</option></select><label class="dropzone file-drop" for="transcriber-file"><strong>Solte seu áudio aqui</strong><span>ou toque para escolher</span><input id="transcriber-file" type="file" accept="audio/*"></label><button id="transcriber-run" class="button primary full" type="button" disabled>Transcrever neste aparelho</button><label for="transcriber-output">Transcrição</label><textarea id="transcriber-output" rows="9" placeholder="O texto transcrito aparece aqui."></textarea><div class="inline-actions"><button id="transcriber-copy" class="button secondary" type="button">Copiar texto</button><button id="transcriber-download" class="button secondary" type="button">Baixar TXT</button></div><p id="transcriber-status" class="status" role="status">Selecione um arquivo de até 20 MB.</p></div>
         <div id="studio-text" class="studio-panel form-panel" hidden><label for="text-tool-input">Texto</label><textarea id="text-tool-input" rows="10" placeholder="Digite ou cole seu texto"></textarea><div id="text-format-actions" class="inline-actions"><button class="button secondary" type="button" data-text-action="upper">MAIÚSCULAS</button><button class="button secondary" type="button" data-text-action="lower">minúsculas</button><button class="button secondary" type="button" data-text-action="trim">Limpar espaços</button><button class="button secondary" type="button" data-text-action="lines">Remover linhas vazias</button><button class="button secondary" type="button" data-text-action="dedupe">Remover linhas repetidas</button></div><div id="word-count-results" class="word-count-results" hidden><div><strong id="word-count-words">0</strong><span>palavras</span></div><div><strong id="word-count-chars">0</strong><span>caracteres</span></div><div><strong id="word-count-chars-no-space">0</strong><span>sem espaços</span></div><div><strong id="word-count-paragraphs">0</strong><span>parágrafos</span></div></div><div class="inline-actions"><button id="text-copy" class="button secondary" type="button">Copiar texto</button><button id="text-download" class="button secondary" type="button">Baixar TXT</button></div><p id="text-status" class="status" role="status">O texto fica neste dispositivo.</p></div>
         <div id="studio-password" class="studio-panel form-panel" hidden><label for="password-length">Tamanho: <strong id="password-length-label">20</strong></label><input id="password-length" type="range" min="8" max="64" value="20"><div class="password-options"><label><input id="password-upper" type="checkbox" checked> Maiúsculas</label><label><input id="password-lower" type="checkbox" checked> Minúsculas</label><label><input id="password-numbers" type="checkbox" checked> Números</label><label><input id="password-symbols" type="checkbox" checked> Símbolos</label></div><button id="password-generate" class="button primary full" type="button">Gerar senha</button><div class="password-result"><input id="password-output" type="text" readonly aria-label="Senha gerada"><button id="password-copy" class="button secondary" type="button">Copiar</button></div><p id="password-status" class="status" role="status">A senha é gerada no navegador e não é armazenada.</p></div>
         <div id="studio-assets" class="studio-panel form-panel" hidden><p>Ilustrações vetoriais locais, prontas para baixar em SVG.</p><div id="asset-grid" class="asset-grid"></div></div>
